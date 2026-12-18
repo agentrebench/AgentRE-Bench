@@ -10,7 +10,6 @@ __pycache__
 .env
 api
 .env.*
-!.env.challenge.example
 
 agentre-gym/
 agentre-gym-*.tar.xz
