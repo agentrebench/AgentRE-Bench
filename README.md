@@ -286,7 +286,6 @@ Planned work:
 | [V2 Linux ELF report](version2/ANALYSIS.md) | Frontier reasoning-model run on levels 1 to 13 |
 | [Why AgentRE matters](version3/WHY_AGENTRE_MATTERS.md) | The defensive-security case for measuring RE capability |
 | [agentre-bench.ai](https://agentre-bench.ai) | Website: results, history, blog |
-| [AgentRE Challenge](https://agentre-bench.ai/challenge/) | Season 1. Submit your own binary challenge. |
 | [Private evals](https://agentre-bench.ai/private-evals/) · [RL data](https://agentre-bench.ai/rl-data/) | Held-out evaluation and training data |
 
 ## Citation
