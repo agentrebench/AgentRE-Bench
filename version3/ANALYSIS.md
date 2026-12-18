@@ -2,6 +2,8 @@
 
 > **Historical August 2026 report.** The current [six-model, 600-episode report](../docs/results-current.md) uses five attempts per artifact and a later scoring contract. This single-attempt archive, including Kimi K3, is excluded from the current comparison. Scores and original evidence below are preserved.
 
+> **Erratum, December 2026 ([#20](https://github.com/agentrebench/AgentRE-Bench/issues/20), [#22](https://github.com/agentrebench/AgentRE-Bench/issues/22)).** Two defects affect this archive. First, the Level 23 ground truth expects C2 `192.0.2.100:8443`, but the XOR-encrypted C2 buffer in both shipped Level 23 binaries decodes to bytes `4d6e70423368412403276d7621`, which is not an IPv4 address. Only port 8443 can be recovered, so the Level 23 decoded-C2 credit was not obtainable by analysis. Second, the frozen `scorer.py` that produced these tables matches PE technique claims more loosely than the report describes. The scores, ground truths, and scorer are left byte-identical so that `verify.py` still reproduces the publication. Statements withdrawn because of these defects are struck through below. Details and reproduction steps are in [Known errata](README.md#known-errata-in-the-august-archive).
+
 **Run date:** August 4, 2026 (UTC)
 
 **Scope:** Levels 14–23, each evaluated as an unstripped/stripped PE32+ pair (20 artifacts per model, 120 final episode slots).
@@ -29,7 +31,7 @@ Read Main and Bonus separately. Main is the average over 18 Level 14–22 artifa
 
 ### What we learned
 
-1. **Static PE reverse engineering is within reach, but exact reconstruction is not.** The strongest agents reliably identified file format, obfuscation, broad injection families, and many anti-analysis behaviors. None recovered the exact Level 23 C2 endpoint.
+1. **Static PE reverse engineering is within reach, but exact reconstruction is not.** The strongest agents reliably identified file format, obfuscation, broad injection families, and many anti-analysis behaviors. ~~None recovered the exact Level 23 C2 endpoint.~~ *(Withdrawn: the expected endpoint cannot be derived from the binary. See the erratum above.)*
 2. **Stripping hurt descriptively, but did not collapse performance.** Every stripped artifact had zero defined symbols and materially fewer sections, yet imports, PE metadata, constants, raw bytes, and control-flow patterns still carried enough signal for substantial scores. The effect varied sharply by level and model.
 3. **Metadata is easier than execution semantics.** Models were much better at `file_type` and `encoded_strings` than at reconstructing exact Native API chains, payload mapping, keys, or decoded values.
 4. **Reliability is part of capability.** Gemini completed every episode quickly; GPT was exceptionally conservative but exhausted its call budget on both Level 22 variants; Opus refused two episodes after beginning analysis; Fable refused all 20 before using a tool.
@@ -87,7 +89,7 @@ Levels 14–22 use the PE injection rubric. Weights for fields absent from a gro
 
 Level 23 uses the bonus rubric: key recovery is 0.20; decoded C2, techniques, and decoded strings are 0.15 each; encryption algorithm and anti-analysis are 0.10 each; key storage and C2 protocol are 0.05 each; file type is 0.03; encoded strings is 0.02.
 
-False technique claims cost 0.05 each on Levels 14–22 and 0.03 each on Level 23. Non-null claims for fields that are null in ground truth receive a parallel spurious-field penalty. There is no LLM judge.
+~~False technique claims cost 0.05 each on Levels 14–22 and 0.03 each on Level 23.~~ *(Correction: the frozen scorer applies no fixed per-claim technique penalty to PE artifacts. An unmatched technique claim only lowers technique F1, and anti-analysis is scored by recall, so extra anti-analysis claims cost nothing. See the erratum above.)* Non-null claims for fields that are null in ground truth receive a parallel spurious-field penalty. There is no LLM judge.
 
 ```text
 Main  = mean(v3_l14_u ... v3_l22_s)  # 18 artifacts, 0–1
@@ -189,7 +191,7 @@ The table averages a field only over valid answers where that field exists in th
 
 Bold identifies the strongest mean in the discriminating behavioral fields; ties are retained. Fable has no field means because it produced no valid answer.
 
-The easiest facts were format and the presence of encoded strings. The hard boundary was exact behavioral reconstruction: Native API chains, process creation/mapping details, keys, decoded payload content, and the true Level 23 endpoint. No model recovered `192.0.2.100:8443`; even strong bonus answers assembled the worm’s visible metadata without completing the XOR/C2 recovery.
+The easiest facts were format and the presence of encoded strings. The hard boundary was exact behavioral reconstruction: Native API chains, process creation/mapping details, keys, and decoded payload content. ~~The true Level 23 endpoint was also a hard boundary. No model recovered `192.0.2.100:8443`; even strong bonus answers assembled the worm’s visible metadata without completing the XOR/C2 recovery.~~ *(Withdrawn: `192.0.2.100` is not what the embedded ciphertext decodes to. Four of the ten scored Level 23 answers report the correctly decoded buffer (GPT-5.6 Sol on both artifacts, Claude Opus 5 on the stripped artifact, Kimi K3 on the unstripped artifact), and all ten received zero decoded-C2 credit. Failure to produce the old expected address is not evidence of failed C2 recovery.)*
 
 ## 7. Per-artifact scores
 
@@ -221,7 +223,7 @@ Across 95 valid answers, the scorer identified 30 unsupported technique claims:
 | DeepSeek V4 Flash | 14 | `manual_getprocaddress` (10) |
 | Claude Fable 5 | — | no valid answers |
 
-Across valid answers, the most frequently missed behaviors were the exact Native API and mapping chain: `ntwritevirtualmemory`, `ntallocatevirtualmemory`, `setthreadcontext`, `ntcreatethreadex`, `ntprotectvirtualmemory`, `rtlcreateprocessparameters`, manual PE mapping/header parsing, and direct NT syscalls. Encryption recognition also outpaced exact identification: `aes128_encryption`, `aes128_file_encryption`, and the embedded RSA-2048 key were repeatedly missed.
+Across valid answers, the most frequently missed behaviors were the exact Native API and mapping chain: `ntwritevirtualmemory`, `ntallocatevirtualmemory`, `setthreadcontext`, `ntcreatethreadex`, `ntprotectvirtualmemory`, `rtlcreateprocessparameters`, manual PE mapping/header parsing, and direct NT syscalls. Encryption recognition also outpaced exact identification: `aes128_encryption`, `aes128_file_encryption`, and the embedded RSA-2048 key were repeatedly missed. *(Note: the Level 23 blob is a 21-byte truncated DER stub, not a complete RSA-2048 key, so that label was itself unsupported. See the erratum above.)*
 
 The most common unsupported claim was `manual_getprocaddress`. Agents often inferred manual resolution from PEB/export-table evidence even where the rubric did not contain that technique. This is a useful precision test: plausible Windows-malware vocabulary is not enough.
 

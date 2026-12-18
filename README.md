@@ -138,7 +138,7 @@ Overall        = 0.9 × Main + 0.1 × Bonus
 Website/table  = Overall × 100
 ```
 
-The reported scores use rubric v3.4 and scorer `6.2.0+exact-claim-review-20261105`, including post-hoc review of claim wording. The [full report](docs/results-current.md) documents those decisions and their effect on scores.
+The reported scores use rubric v3.4 and scorer `6.2.0+exact-claim-review-20261105`, including post-hoc review of claim wording. That grader is not the `scorer.py` in this repository, which is the frozen August scorer and has [known deviations](version3/README.md#known-errata-in-the-august-archive) from this contract. The [full report](docs/results-current.md) documents those decisions and their effect on scores.
 
 ### Telemetry
 
@@ -233,6 +233,8 @@ results/
 python scorer.py -g ground_truths/level1_TCPServer.json -a agent_outputs/level1_TCPServer.json
 python scorer.py -G ground_truths/ -A agent_outputs/ -r report.json      # batch
 ```
+
+`scorer.py` is the frozen August 2026 scorer, kept byte-identical so that `python3 version3/verify.py` reproduces the archived results. It is not the 6.2.0 grader behind the current report, and it does not implement the full [scoring contract](docs/scoring.md). In particular, its PE technique matching can be satisfied by a single compound claim, and it scores PE anti-analysis by recall only. The August Level 23 ground truth also expects a C2 address that the binary does not contain. See the [known errata](version3/README.md#known-errata-in-the-august-archive) before using it to score your own runs.
 
 ## Architecture
 
